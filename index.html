@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>TS GHOST DEVELOPER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--red:#ff2525;--bg:#080808;--panel:#111;--line:#292929}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid var(--line);background:#090909;position:sticky;top:0;z-index:10}
+.logo{font-size:19px;font-weight:900;letter-spacing:1px;color:white}
+.logo span{color:var(--red)}
+button{cursor:pointer;border:0;border-radius:7px;padding:11px 17px;font-weight:bold;background:var(--red);color:white}
+button:hover{filter:brightness(1.2)}
+button.secondary{background:#242424;border:1px solid #444}
+nav{display:flex;gap:9px;flex-wrap:wrap}
+nav button{background:transparent;color:#ddd;padding:9px;font-size:13px}
+nav button:hover{color:var(--red)}
+main{max-width:1100px;margin:auto;padding:25px 16px}
+.hero{padding:55px 25px;text-align:center;border:1px solid #3b1717;border-radius:15px;background:radial-gradient(ellipse at top,#351010,#100909 50%,#090909);margin-bottom:25px}
+.hero h1{font-size:clamp(30px,7vw,55px);margin:0 0 12px}
+.hero h1 span{color:var(--red)}
+.hero p{color:#aaa;line-height:1.6}
+.tag{display:inline-block;padding:6px 11px;border:1px solid #722323;color:#ff6969;border-radius:30px;font-size:11px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:12px;margin-bottom:15px}
+.card h3{margin-top:0}
+.muted{color:#999;font-size:13px;line-height:1.6}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;background:#080808;color:white;border:1px solid #383838;border-radius:7px;font:inherit}
+textarea{min-height:95px;resize:vertical}
+label{font-size:13px;color:#ccc}
+.section{margin-top:30px}
+.section h2{font-size:22px}
+.badge{display:inline-block;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:bold;margin:3px}
+.blue{background:#102b50;color:#58aaff;border:1px solid #347bce}
+.purple{background:#271443;color:#c89aff;border:1px solid #8152be}
+.gold{background:#493411;color:#ffd36a;border:1px solid #a77b2a}
+.status{color:#ffc35d;font-size:12px}
+.hidden{display:none!important}
+.script{padding:15px;background:#151515;border:1px solid #333;border-radius:10px}
+.script h3{margin:0 0 8px}
+footer{text-align:center;padding:30px;color:#777;border-top:1px solid var(--line);margin-top:50px;font-size:12px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+@media(max-width:600px){
+ header{height:auto;min-height:65px;padding:12px;gap:8px;flex-wrap:wrap}
+ nav{width:100%;justify-content:center}
+ nav button{font-size:11px}
+ main{padding:15px 12px}
+ .hero{padding:38px 15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">TS <span>GHOST</span> DEVELOPER</div>
+ <nav>
+  <button onclick="showPage('home')">HOME</button>
+  <button onclick="showPage('scripts')">SCRIPTS</button>
+  <button onclick="showPage('badges')">BADGES</button>
+  <button onclick="showPage('profile')">PROFILE</button>
+  <button onclick="showPage('admin')" id="adminNav" class="hidden">ADMIN</button>
+  <button onclick="showPage('auth')" id="authNav">LOGIN</button>
+  <button onclick="logout()" id="logoutNav" class="hidden">LOGOUT</button>
+ </nav>
+</header>
+
+<main>
+
+<section id="home">
+ <div class="hero">
+  <div class="tag">DEVELOPER COMMUNITY</div>
+  <h1>TS GHOST <span>DEVELOPER</span></h1>
+  <p>Discover scripts, meet creators, share your work and build your developer profile.</p>
+  <button onclick="showPage('scripts')">EXPLORE LIBRARY</button>
+  <button class="secondary" onclick="showPage('badges')">GET VERIFIED</button>
+ </div>
+
+ <div class="grid">
+  <div class="card">
+   <h3>📚 Script Library</h3>
+   <p class="muted">Discover and explore community uploads.</p>
+   <button onclick="showPage('scripts')">Explore</button>
+  </div>
+  <div class="card">
+   <h3>☑ Verified Creators</h3>
+   <p class="muted">Apply for creator and streamer verification.</p>
+   <button onclick="showPage('badges')">Apply Now</button>
+  </div>
+  <div class="card">
+   <h3>👤 Developer Profile</h3>
+   <p class="muted">Manage your account and creator information.</p>
+   <button onclick="showPage('profile')">My Profile</button>
+  </div>
+ </div>
+</section>
+
+<section id="scripts" class="hidden">
+ <h2>📚 SCRIPT LIBRARY</h2>
+ <p class="muted">Search community scripts.</p>
+ <input id="search" placeholder="Search scripts..." oninput="filterScripts()">
+ <div id="scriptList" class="grid"></div>
+</section>
+
+<section id="badges" class="hidden">
+ <h2>☑ VERIFIED BADGE PROGRAM</h2>
+ <p class="muted">Apply for a badge. Every application is reviewed by the administrator.</p>
+ <div class="grid">
+  <div class="card">
+   <span class="badge blue">✓ BLUE VERIFIED</span>
+   <h3>YouTuber</h3>
+   <p class="muted">For eligible YouTube creators.</p>
+  </div>
+  <div class="card">
+   <span class="badge purple">✓ STREAMER</span>
+   <h3>Streamer</h3>
+   <p class="muted">For eligible livestream creators.</p>
+  </div>
+  <div class="card">
+   <span class="badge gold">✓ SCRIPT CREATOR</span>
+   <h3>Script Creator</h3>
+   <p class="muted">For developers and script contributors.</p>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>Submit Badge Application</h3>
+  <p class="muted">Login first to apply. Submit accurate creator information.</p>
+  <form id="badgeForm">
+   <label>Creator name</label>
+   <input id="creatorName" required placeholder="Your creator name">
+   <label>Badge type</label>
+   <select id="badgeType" required>
+    <option value="YouTuber">Blue Verified - YouTuber</option>
+    <option value="Streamer">Streamer</option>
+    <option value="Script Creator">Script Creator</option>
+   </select>
+   <label>YouTube channel link</label>
+   <input id="youtube" type="url" placeholder="https://youtube.com/@yourchannel">
+   <label>TikTok link</label>
+   <input id="tiktok" type="url" placeholder="https://tiktok.com/@youraccount">
+   <label>Other proof / portfolio link</label>
+   <input id="proof" type="url" placeholder="Your public portfolio">
+   <label>Why are you applying?</label>
+   <textarea id="reason" required placeholder="Tell us about your creator work..."></textarea>
+   <button type="submit">SUBMIT APPLICATION</button>
+  </form>
+  <div id="badgeMessage" class="muted"></div>
+ </div>
+ <div class="card">
+  <h3>My Applications</h3>
+  <div id="myApplications" class="muted">Login to view your applications.</div>
+ </div>
+</section>
+
+<section id="profile" class="hidden">
+ <h2>👤 MY PROFILE</h2>
+ <div class="card">
+  <div id="profileContent" class="muted">Please login to view your profile.</div>
+ </div>
+</section>
+
+<section id="auth" class="hidden">
+ <div class="grid">
+  <div class="card">
+   <h2>LOGIN</h2>
+   <form id="loginForm">
+    <label>Email</label>
+    <input id="loginEmail" type="email" required placeholder="Email address">
+    <label>Password</label>
+    <input id="loginPassword" type="password" required placeholder="Password">
+    <button type="submit">LOGIN</button>
+   </form>
+  </div>
+  <div class="card">
+   <h2>CREATE ACCOUNT</h2>
+   <form id="registerForm">
+    <label>Username</label>
+    <input id="regName" required maxlength="30" placeholder="Username">
+    <label>Email</label>
+    <input id="regEmail" type="email" required placeholder="Email">
+    <label>Password</label>
+    <input id="regPassword" type="password" required minlength="8" placeholder="At least 8 characters">
+    <button type="submit">REGISTER</button>
+   </form>
+  </div>
+ </div>
+ <p id="authMessage" class="muted"></p>
+</section>
+
+<section id="admin" class="hidden">
+ <h2>🛡 ADMIN DASHBOARD</h2>
+ <p class="muted">Review creator badge applications.</p>
+ <div class="card">
+  <h3>Badge Applications</h3>
+  <div id="adminApplications">Loading...</div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ TS GHOST DEVELOPER © 2026<br>
+ DEVELOPER COMMUNITY
+</footer>
+
+<script>
+// STEP 4: Replace these values with your Supabase project details.
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+let db = null;
+let currentUser = null;
+let currentProfile = null;
+
+if (SUPABASE_URL.startsWith("https://") &&
+    !SUPABASE_ANON_KEY.startsWith("YOUR_")) {
+ db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+}
+
+function showPage(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ if(id==="scripts") loadScripts();
+ if(id==="profile") loadProfile();
+ if(id==="badges") loadMyApplications();
+ if(id==="admin") loadAdmin();
+ window.scrollTo(0,0);
+}
+
+function message(id,msg){
+ document.getElementById(id).textContent=msg;
+}
+
+function ready(){
+ if(!db){
+  message("authMessage","Supabase is not connected yet. Complete Step 4.");
+  return false;
+ }
+ return true;
+}
+
+async function refreshSession(){
+ if(!db)return;
+ const {data}=await db.auth.getSession();
+ currentUser=data.session?.user||null;
+ await loadProfileData();
+ updateNav();
+}
+
+async function loadProfileData(){
+ currentProfile=null;
+ if(!currentUser)return;
+ const {data,error}=await db.from("profiles")
+  .select("*").eq("id",currentUser.id).maybeSingle();
+ if(!error)currentProfile=data;
+}
+
+function updateNav(){
+ document.getElementById("authNav").classList.toggle("hidden",!!currentUser);
+ document.getElementById("logoutNav").classList.toggle("hidden",!currentUser);
+ document.getElementById("adminNav").classList.toggle("hidden",
+  currentProfile?.role!=="admin");
+}
+
+document.getElementById("registerForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!ready())return;
+ const username=document.getElementById("regName").value.trim();
+ const email=document.getElementById("regEmail").value.trim();
+ const password=document.getElementById("regPassword").value;
+ const {data,error}=await db.auth.signUp({email,password,
+  options:{data:{username}}});
+ if(error)return message("authMessage",error.message);
+ message("authMessage","Registration submitted. Check your email if confirmation is enabled.");
+});
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!ready())return;
+ const {error}=await db.auth.signInWithPassword({
+  email:document.getElementById("loginEmail").value.trim(),
+  password:document.getElementById("loginPassword").value
+ });
+ if(error)return message("authMessage",error.message);
+ await refreshSession();
+ message("authMessage","Login successful!");
+ showPage("profile");
+});
+
+async function logout(){
+ if(!db)return;
+ await db.auth.signOut();
+ currentUser=null;currentProfile=null;
+ updateNav();showPage("home");
+}
+
+async function loadProfile(){
+ const el=document.getElementById("profileContent");
+ if(!currentUser){el.textContent="Please login first.";return;}
+ await loadProfileData();
+ if(!currentProfile){el.textContent="Profile is not yet available. Complete the database setup.";return;}
+ const p=currentProfile;
+ el.innerHTML="";
+ const name=document.createElement("h3");
+ name.textContent=p.username||"Developer";
+ el.append(name);
+ const email=document.createElement("p");
+ email.textContent=currentUser.email;
+ el.append(email);
+ const role=document.createElement("p");
+ role.textContent="Account: "+(p.role||"user");
+ el.append(role);
+ const b=document.createElement("p");
+ b.textContent="Verified badge: "+(p.badge_type||"None");
+ el.append(b);
+}
+
+document.getElementById("badgeForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!ready())return;
+ if(!currentUser)return message("badgeMessage","Please login before applying.");
+ const payload={
+  user_id:currentUser.id,
+  creator_name:document.getElementById("creatorName").value.trim(),
+  badge_type:document.getElementById("badgeType").value,
+  youtube_url:document.getElementById("youtube").value.trim()||null,
+  tiktok_url:document.getElementById("tiktok").value.trim()||null,
+  proof_url:document.getElementById("proof").value.trim()||null,
+  reason:document.getElementById("reason").value.trim(),
+  status:"pending"
+ };
+ const {error}=await db.from("badge_applications").insert(payload);
+ if(error)return message("badgeMessage",error.message);
+ message("badgeMessage","Application submitted successfully. Await admin review.");
+ e.target.reset();
+ loadMyApplications();
+});
+
+async function loadMyApplications(){
+ const el=document.getElementById("myApplications");
+ if(!currentUser){el.textContent="Login to view applications.";return;}
+ const {data,error}=await db.from("badge_applications")
+  .select("badge_type,status,admin_note,created_at")
+  .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){el.textContent=error.message;return;}
+ el.innerHTML="";
+ if(!data?.length){el.textContent="No applications yet.";return;}
+ data.forEach(a=>{
+  const div=document.createElement("div");
+  div.className="script";
+  const h=document.createElement("h3");
+  h.textContent=a.badge_type;
+  const p=document.createElement("p");
+  p.textContent="Status: "+a.status.toUpperCase();
+  const note=document.createElement("p");
+  note.textContent=a.admin_note||"";
+  div.append(h,p,note);
+  el.append(div);
+ });
+}
+
+async function loadAdmin(){
+ const el=document.getElementById("adminApplications");
+ if(!currentUser||currentProfile?.role!=="admin"){
+  el.textContent="Access denied. Admin permission required.";return;
+ }
+ const {data,error}=await db.from("badge_applications")
+  .select("*").order("created_at",{ascending:false});
+ if(error){el.textContent=error.message;return;}
+ el.innerHTML="";
+ if(!data?.length){el.textContent="No applications.";return;}
+ data.forEach(a=>{
+  const div=document.createElement("div");
+  div.className="script";
+  const title=document.createElement("h3");
+  title.textContent=a.creator_name+" - "+a.badge_type;
+  const details=document.createElement("p");
+  details.className="muted";
+  details.textContent="Status: "+a.status+" | User: "+a.user_id+
+   " | Reason: "+a.reason;
+  div.append(title,details);
+  ["youtube_url","tiktok_url","proof_url"].forEach(key=>{
+   if(a[key]){
+    const link=document.createElement("a");
+    link.href=a[key];link.target="_blank";link.rel="noopener";
+    link.textContent=key.replace("_url","")+" proof";
+    link.style.color="#ff6565";
+    div.append(link,document.createElement("br"));
+   }
+  });
+  const note=document.createElement("input");
+  note.placeholder="Admin decision note";
+  note.value=a.admin_note||"";
+  div.append(note);
+  ["approved","rejected"].forEach(status=>{
+   const btn=document.createElement("button");
+   btn.textContent=status.toUpperCase();
+   btn.style.margin="8px 6px 0 0";
+   btn.onclick=()=>decideApplication(a.id,a.user_id,a.badge_type,status,note.value);
+   div.append(btn);
+  });
+  el.append(div);
+ });
+}
+
+async function decideApplication(id,userId,badge,status,note){
+ if(currentProfile?.role!=="admin")return alert("Admin only.");
+ const {error}=await db.from("badge_applications").update({
+  status,admin_note:note
+ }).eq("id",id);
+ if(error)return alert(error.message);
+ if(status==="approved"){
+  const {error:profileError}=await db.from("profiles")
+   .update({badge_type:badge}).eq("id",userId);
+  if(profileError)return alert("Application approved but profile badge update failed: "+profileError.message);
+ }
+ alert("Application updated.");
+ loadAdmin();
+}
+
+async function loadScripts(){
+ const el=document.getElementById("scriptList");
+ if(!db){el.textContent="Connect Supabase to load scripts.";return;}
+ const {data,error}=await db.from("scripts")
+  .select("id,title,description,category,download_url,author")
+  .order("created_at",{ascending:false});
+ if(error){el.textContent=error.message;return;}
+ el.innerHTML="";
+ if(!data?.length){el.textContent="No scripts published yet.";return;}
+ data.forEach(s=>{
+  const div=document.createElement("div");div.className="script";
+  const h=document.createElement("h3");h.textContent=s.title;
+  const p=document.createElement("p");p.textContent=s.description||"";
+  const c=document.createElement("p");c.className="muted";
+  c.textContent=(s.category||"General")+" · "+(s.author||"Community");
+  div.append(h,p,c);
+  if(s.download_url){
+   const a=document.createElement("a");a.href=s.download_url;
+   a.textContent="Download";a.target="_blank";a.rel="noopener";
+   a.style.color="#ff6666";div.append(a);
+  }
+  el.append(div);
+ });
+}
+
+function filterScripts(){
+ const q=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll("#scriptList .script").forEach(el=>{
+  el.classList.toggle("hidden",!el.textContent.toLowerCase().includes(q));
+ });
+}
+
+if(db){
+ db.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;
+  setTimeout(async()=>{await loadProfileData();updateNav();},0);
+ });
+ refreshSession();
+}
+showPage("home");
+</script>
+</body>
+</html>
